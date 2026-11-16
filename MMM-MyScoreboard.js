@@ -39,6 +39,7 @@ Module.register('MMM-MyScoreboard', {
     baseballDetailViewOverride: true,
     showScoreAnimation: false,
     showUpcomingGames: false,
+    upcomingMaxDays: 0, // 0 = no limit; hide upcoming games more than N days away
     sports: [
       {
         league: 'NHL',
@@ -1066,6 +1067,21 @@ Module.register('MMM-MyScoreboard', {
         var t = followed[fi]
         var g = payload.games[t]
         if (g) ordered.push(g)
+      }
+      // Drop games beyond the upcomingMaxDays window (per-sport value overrides global)
+      var maxDays = this.config.upcomingMaxDays
+      for (var si = 0; si < this.config.sports.length; si++) {
+        var sp = this.config.sports[si]
+        if ((sp.label || sp.league) === payload.label && sp.upcomingMaxDays !== undefined) {
+          maxDays = sp.upcomingMaxDays
+          break
+        }
+      }
+      if (maxDays > 0) {
+        var cutoff = moment().add(this.config.debugHours, 'hours').add(this.config.debugMinutes, 'minutes').add(maxDays, 'days')
+        ordered = ordered.filter(function (g) {
+          return g.gameDate && moment(g.gameDate).isBefore(cutoff)
+        })
       }
       // Sort by game start time
       ordered.sort(function (a, b) {
