@@ -1371,7 +1371,7 @@ Module.register('MMM-MyScoreboard', {
     var teamList = []
 
     if (teams != null) {
-      teamList = teams
+      teamList = Array.from(new Set(teams))
     }
 
     if (groups != null) {
@@ -1379,7 +1379,9 @@ Module.register('MMM-MyScoreboard', {
         var group = inst.groups[league][groups[i]]
         if (group != null) {
           group.forEach(function (team) {
-            teamList.push(team)
+            if (!teamList.includes(team)) {
+              teamList.push(team)
+            }
           })
         }
       }
